@@ -3,8 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>THE LEGENDARY GAMER REBORN</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -12,193 +13,466 @@ body{
  font-family:Arial,sans-serif;overflow:hidden;
 }
 header{
- height:55px;background:#172438;
+ height:48px;background:#101b2d;
  display:flex;align-items:center;justify-content:center;
- font-weight:bold;color:#65d9ff;font-size:15px;
- border-bottom:1px solid #36506c;
+ color:#72dcff;font-size:14px;font-weight:bold;
+ border-bottom:1px solid #31516d;
 }
-#game{
- position:relative;width:100%;height:calc(100dvh - 55px);
- overflow:hidden;
- background:linear-gradient(#294c4c,#172d30);
-}
-#world{
- position:absolute;width:900px;height:900px;
- left:50%;top:50%;transform:translate(-50%,-50%);
-}
-.tile{
- position:absolute;width:100px;height:58px;
- transform:rotate(30deg) skew(-30deg);
- background:#496c4c;border:1px solid #66865c;
-}
-#player{
- position:absolute;width:48px;height:65px;
- display:flex;align-items:center;justify-content:center;
- font-size:38px;z-index:10;
- filter:drop-shadow(2px 5px 3px #000);
-}
-#player span{transform:scaleX(1)}
-#player:after{
- content:"LEON";position:absolute;bottom:-13px;
- font-size:10px;color:#fff;font-weight:bold;
-}
-#house{
- position:absolute;left:420px;top:360px;
- font-size:65px;z-index:5;
-}
-#npc{
- position:absolute;left:600px;top:500px;
- font-size:35px;z-index:5;
-}
+#game{position:relative;width:100%;height:calc(100dvh - 48px);overflow:hidden;background:#243d38}
+canvas{width:100%;height:100%;display:block}
 .panel{
- position:absolute;top:12px;left:10px;
- background:#101827df;padding:10px;
- border:1px solid #52718d;border-radius:10px;
- font-size:12px;line-height:1.8;
+ position:absolute;top:10px;left:10px;
+ background:#101827eF;border:1px solid #52718d;
+ border-radius:10px;padding:10px;font-size:12px;
+ line-height:1.8;min-width:135px;
 }
 #system{
- position:absolute;top:12px;right:10px;
- background:#09213bdf;border:1px solid #38c8ff;
- color:#83e4ff;padding:10px;border-radius:10px;
- font-size:11px;
+ position:absolute;top:10px;right:10px;
+ background:#08223ceF;border:1px solid #36caff;
+ border-radius:10px;padding:10px;
+ font-size:11px;color:#a2eaff;
+}
+#dialogue{
+ position:absolute;bottom:145px;left:50%;
+ transform:translateX(-50%);
+ width:90%;max-width:380px;
+ background:#101827ed;border:1px solid #43caff;
+ padding:12px;border-radius:12px;
+ font-size:13px;text-align:center;
+ display:none;line-height:1.5;
 }
 .controls{
- position:absolute;bottom:22px;right:18px;
+ position:absolute;bottom:18px;right:15px;
  display:grid;grid-template-columns:48px 48px 48px;
- grid-template-rows:48px 48px 48px;gap:5px;
+ grid-template-rows:48px 48px 48px;gap:4px;
 }
 .controls button{
- background:#263e58dd;color:white;
- border:1px solid #78c9ed;border-radius:12px;
- font-size:22px;touch-action:none;
+ background:#172d46eF;color:white;
+ border:1px solid #69c9ee;
+ border-radius:12px;font-size:21px;
+ touch-action:none;
 }
-.controls button:active{background:#168ac2}
-#message{
- position:absolute;bottom:190px;left:50%;
+.controls button:active{background:#087fae}
+#action{
+ position:absolute;bottom:28px;left:15px;
+ padding:14px 18px;background:#087eac;
+ color:white;border:1px solid #72dfff;
+ border-radius:12px;font-weight:bold;
+}
+#location{
+ position:absolute;bottom:8px;left:50%;
  transform:translateX(-50%);
- background:#101827eF;border:1px solid #45caff;
- padding:12px;border-radius:10px;
- font-size:12px;text-align:center;
- width:85%;max-width:350px;
-}
-button{cursor:pointer}
-#talk{
- position:absolute;bottom:25px;left:15px;
- padding:13px 18px;background:#1479a8;
- border:0;border-radius:10px;color:white;
- font-weight:bold;
+ font-size:10px;color:#d8f4e2;
+ text-shadow:1px 1px 3px black;
+ pointer-events:none;
 }
 </style>
 </head>
+
 <body>
 
 <header>⚔ THE LEGENDARY GAMER REBORN</header>
 
 <div id="game">
- <div id="world">
-  <div id="tiles"></div>
-  <div id="house">🏚️</div>
-  <div id="npc">🧑</div>
-  <div id="player"><span>🧑🏻</span></div>
- </div>
 
- <div class="panel">
-  <b>LEON ZOKER</b><br>
-  LVL: <span id="level">1</span><br>
-  HP: 100 / 100<br>
-  EXP: <span id="exp">0</span> / 100<br>
-  GOLD: <span id="gold">0</span>
- </div>
+<canvas id="world"></canvas>
 
- <div id="system">
-  <b>LEGENDARY SYSTEM</b><br>
-  Status: Dormant<br>
-  Quests: 0
+<div class="panel">
+ <b style="color:#77dcff">LEON ZOKER</b><br>
+ LEVEL: <span id="level">1</span><br>
+ HP: <span id="hp">100</span>/100
+ <div style="background:#444;height:5px;border-radius:5px">
+  <div id="hpbar" style="background:#37d879;width:100%;height:5px;border-radius:5px"></div>
  </div>
+ EXP: <span id="exp">0</span>/100
+ GOLD: <span id="gold">0</span>
+</div>
 
- <div id="message">
-  You have awakened in an unfamiliar world.
-  Explore your surroundings, Leon.
- </div>
+<div id="system">
+ <b>✧ LEGENDARY SYSTEM</b><br>
+ Status: Dormant<br>
+ System Points: 0<br>
+ <span style="color:#6edfff">Awaiting awakening...</span>
+</div>
 
- <button id="talk" onclick="talk()">TALK</button>
+<div id="dialogue"></div>
 
- <div class="controls">
-  <div></div><button data-dir="up">▲</button><div></div>
-  <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
-  <div></div><div></div><div></div>
- </div>
+<button id="action">INTERACT</button>
+
+<div class="controls">
+ <div></div><button data-dir="up">▲</button><div></div>
+ <button data-dir="left">◀</button>
+ <button data-dir="down">▼</button>
+ <button data-dir="right">▶</button>
+ <div></div><div></div><div></div>
+</div>
+
+<div id="location">THE OUTSKIRTS — UNKNOWN WORLD</div>
+
 </div>
 
 <script>
-const world=document.getElementById("world");
-const tiles=document.getElementById("tiles");
-const player=document.getElementById("player");
-let x=350,y=430;
-let exp=0,gold=0,level=1;
+const canvas=document.getElementById("world");
+const ctx=canvas.getContext("2d");
 
-for(let r=0;r<12;r++){
- for(let c=0;c<12;c++){
-  let t=document.createElement("div");
-  t.className="tile";
-  t.style.left=(c*75)+"px";
-  t.style.top=(r*55)+"px";
-  if((r+c)%7===0)t.style.background="#536b46";
-  tiles.appendChild(t);
+let W=0,H=0,DPR=1;
+
+function resize(){
+ DPR=Math.min(devicePixelRatio||1,2);
+ W=canvas.clientWidth;
+ H=canvas.clientHeight;
+ canvas.width=W*DPR;
+ canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize",resize);
+resize();
+
+// WORLD SETTINGS
+const TW=72,TH=36;
+const MAP=30;
+
+let player={x:14,y:14};
+let npc={x:18,y:16};
+let level=1,exp=0,gold=0;
+let hp=100;
+
+const held={};
+const blocked=new Set();
+
+// Obstacles
+function addObstacle(x,y){
+ blocked.add(x+","+y);
+}
+
+[
+ [12,12],[13,12],[14,12],
+ [12,13],[14,13],
+ [12,14],[13,14],[14,14],
+ [20,18],[21,18],[22,18],
+ [20,19],[22,19],
+ [5,7],[6,7],[7,7],
+ [5,8],[7,8],
+ [24,6],[25,6],[26,6]
+].forEach(p=>addObstacle(...p));
+
+function iso(x,y){
+ return {
+  x:(x-y)*TW/2,
+  y:(x+y)*TH/2
+ };
+}
+
+// Draw helpers
+function polygon(points,color,stroke){
+ ctx.beginPath();
+ points.forEach((p,i)=>{
+  if(i===0)ctx.moveTo(p[0],p[1]);
+  else ctx.lineTo(p[0],p[1]);
+ });
+ ctx.closePath();
+ ctx.fillStyle=color;
+ ctx.fill();
+ if(stroke){
+  ctx.strokeStyle=stroke;
+  ctx.stroke();
  }
 }
+
+function tile(x,y,color){
+ let p=iso(x,y);
+ let sx=p.x+camera.x;
+ let sy=p.y+camera.y;
+
+ polygon([
+  [sx,sy],
+  [sx+TW/2,sy+TH/2],
+  [sx,sy+TH],
+  [sx-TW/2,sy+TH/2]
+ ],color,"#ffffff12");
+}
+
+function drawTree(x,y){
+ let p=iso(x,y);
+ let sx=p.x+camera.x;
+ let sy=p.y+camera.y;
+
+ // Shadow
+ ctx.fillStyle="#14251d77";
+ ctx.beginPath();
+ ctx.ellipse(sx,sy+12,24,10,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Trunk
+ polygon([
+  [sx-6,sy-25],[sx+5,sy-25],
+  [sx+5,sy+4],[sx-6,sy+4]
+ ],"#765037");
+
+ // Leaves
+ ctx.fillStyle="#205c38";
+ ctx.beginPath();
+ ctx.arc(sx,sy-42,20,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#34864d";
+ ctx.beginPath();
+ ctx.arc(sx-10,sy-48,13,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#56a75d";
+ ctx.beginPath();
+ ctx.arc(sx+7,sy-55,10,0,Math.PI*2);
+ ctx.fill();
+}
+
+function drawHouse(x,y){
+ let p=iso(x,y);
+ let sx=p.x+camera.x;
+ let sy=p.y+camera.y;
+
+ // House walls
+ polygon([
+  [sx-32,sy-48],[sx,sy-65],
+  [sx+32,sy-48],[sx+32,sy-5],
+  [sx,sy+12],[sx-32,sy-5]
+ ],"#b68c68","#614c3b");
+
+ // Roof
+ polygon([
+  [sx-40,sy-49],[sx,sy-78],
+  [sx+40,sy-49],[sx,sy-30]
+ ],"#8d4240","#572b2b");
+
+ // Door
+ polygon([
+  [sx-7,sy-14],[sx+8,sy-22],
+  [sx+8,sy+2],[sx-7,sy+10]
+ ],"#573c2e");
+
+ // Window
+ polygon([
+  [sx+15,sy-37],[sx+25,sy-42],
+  [sx+25,sy-28],[sx+15,sy-23]
+ ],"#9de4ed");
+}
+
+function drawCharacter(x,y,isPlayer){
+ let p=iso(x,y);
+ let sx=p.x+camera.x;
+ let sy=p.y+camera.y;
+
+ // Shadow
+ ctx.fillStyle="#00000055";
+ ctx.beginPath();
+ ctx.ellipse(sx,sy+7,14,6,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Legs
+ polygon([
+  [sx-9,sy-17],[sx-1,sy-17],
+  [sx-3,sy+2],[sx-10,sy+2]
+ ],"#252b38");
+
+ polygon([
+  [sx+1,sy-17],[sx+9,sy-17],
+  [sx+10,sy+2],[sx+3,sy+2]
+ ],"#252b38");
+
+ // Body
+ polygon([
+  [sx-11,sy-40],[sx+11,sy-40],
+  [sx+13,sy-17],[sx-13,sy-17]
+ ],isPlayer?"#172c42":"#8d4d32");
+
+ // Neck
+ ctx.fillStyle="#f0bd9d";
+ ctx.fillRect(sx-4,sy-46,8,9);
+
+ // Face
+ ctx.fillStyle="#f0bd9d";
+ ctx.beginPath();
+ ctx.ellipse(sx,sy-51,10,12,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Hair
+ ctx.fillStyle=isPlayer?"#151722":"#493126";
+ ctx.beginPath();
+ ctx.moveTo(sx-11,sy-51);
+ ctx.lineTo(sx-10,sy-64);
+ ctx.lineTo(sx-2,sy-68);
+ ctx.lineTo(sx+9,sy-63);
+ ctx.lineTo(sx+12,sy-51);
+ ctx.lineTo(sx+4,sy-56);
+ ctx.lineTo(sx-2,sy-53);
+ ctx.closePath();
+ ctx.fill();
+
+ // Eyes
+ ctx.fillStyle="#24232b";
+ ctx.fillRect(sx-5,sy-51,2,2);
+ ctx.fillRect(sx+4,sy-51,2,2);
+
+ // Name
+ ctx.font="bold 10px Arial";
+ ctx.textAlign="center";
+ ctx.fillStyle="white";
+ ctx.fillText(isPlayer?"LEON":"STRANGER",sx,sy-77);
+
+ if(isPlayer){
+  ctx.fillStyle="#58dfff";
+  ctx.beginPath();
+  ctx.arc(sx,sy-82,3,0,Math.PI*2);
+  ctx.fill();
+ }
+}
+
+// Camera
+let camera={x:0,y:0};
 
 function render(){
- player.style.left=x+"px";
- player.style.top=y+"px";
- world.style.left="50%";
- world.style.top="50%";
+ ctx.clearRect(0,0,W,H);
+
+ let pp=iso(player.x,player.y);
+
+ camera.x=W/2-pp.x;
+ camera.y=H/2-pp.y+20;
+
+ // Background
+ ctx.fillStyle="#284b36";
+ ctx.fillRect(0,0,W,H);
+
+ // World tiles
+ for(let sum=0;sum<MAP*2;sum++){
+  for(let x=0;x<MAP;x++){
+   let y=sum-x;
+   if(y<0||y>=MAP)continue;
+
+   let color="#527d4c";
+   if((x+y)%5===0)color="#497546";
+   if((x+y)%9===0)color="#5c8550";
+
+   tile(x,y,color);
+  }
+ }
+
+ // Objects sorted by depth
+ const objects=[
+  {x:4,y:5,type:"tree"},
+  {x:7,y:10,type:"tree"},
+  {x:23,y:5,type:"tree"},
+  {x:25,y:10,type:"tree"},
+  {x:8,y:23,type:"tree"},
+  {x:23,y:23,type:"tree"},
+  {x:14,y:9,type:"house"},
+  {x:19,y:20,type:"house"},
+  {x:22,y:12,type:"tree"}
+ ];
+
+ objects.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+
+ for(let o of objects){
+  if(o.type==="tree")drawTree(o.x,o.y);
+  else drawHouse(o.x,o.y);
+ }
+
+ // NPC and player
+ if(npc.x+npc.y<player.x+player.y)
+  drawCharacter(npc.x,npc.y,false);
+
+ drawCharacter(player.x,player.y,true);
+
+ if(npc.x+npc.y>=player.x+player.y)
+  drawCharacter(npc.x,npc.y,false);
+
+ requestAnimationFrame(render);
 }
+
+// Movement
 function move(dx,dy){
- x=Math.max(0,Math.min(820,x+dx));
- y=Math.max(0,Math.min(820,y+dy));
- render();
+ let nx=player.x+dx;
+ let ny=player.y+dy;
+
+ if(nx<0||ny<0||nx>=MAP||ny>=MAP)return;
+
+ if(blocked.has(nx+","+ny))return;
+
+ player.x=nx;
+ player.y=ny;
 }
+
+let lastMove=0;
+
+function gameLoop(time){
+ if(time-lastMove>145){
+  if(held.up)move(0,-1);
+  else if(held.down)move(0,1);
+  else if(held.left)move(-1,0);
+  else if(held.right)move(1,0);
+  lastMove=time;
+ }
+ requestAnimationFrame(gameLoop);
+}
+
 document.querySelectorAll("[data-dir]").forEach(btn=>{
- const directions={
-  up:[0,-15],down:[0,15],
-  left:[-15,0],right:[15,0]
- };
- let timer;
- function start(e){
+ const dir=btn.dataset.dir;
+
+ btn.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  let d=directions[btn.dataset.dir];
-  move(...d);
-  clearInterval(timer);
-  timer=setInterval(()=>move(...d),110);
+  held[dir]=true;
+  btn.setPointerCapture(e.pointerId);
+ });
+
+ function stop(e){
+  held[dir]=false;
  }
- function stop(){
-  clearInterval(timer);
- }
- btn.addEventListener("pointerdown",start);
  btn.addEventListener("pointerup",stop);
- btn.addEventListener("pointerleave",stop);
  btn.addEventListener("pointercancel",stop);
+ btn.addEventListener("lostpointercapture",stop);
 });
+
 document.addEventListener("keydown",e=>{
  const keys={
-  ArrowUp:[0,-15],w:[0,-15],
-  ArrowDown:[0,15],s:[0,15],
-  ArrowLeft:[-15,0],a:[-15,0],
-  ArrowRight:[15,0],d:[15,0]
+  ArrowUp:"up",w:"up",
+  ArrowDown:"down",s:"down",
+  ArrowLeft:"left",a:"left",
+  ArrowRight:"right",d:"right"
  };
- if(keys[e.key])move(...keys[e.key]);
-});
-function talk(){
- let distance=Math.hypot(x-600,y-500);
- let message=document.getElementById("message");
- if(distance<100){
-  message.innerText="Stranger: 'Hey! You look lost. Are you new to this town?'";
- }else{
-  message.innerText="Move closer to the stranger before talking.";
+ if(keys[e.key]){
+  e.preventDefault();
+  held[keys[e.key]]=true;
  }
+});
+
+document.addEventListener("keyup",e=>{
+ const keys={
+  ArrowUp:"up",w:"up",
+  ArrowDown:"down",s:"down",
+  ArrowLeft:"left",a:"left",
+  ArrowRight:"right",d:"right"
+ };
+ if(keys[e.key])held[keys[e.key]]=false;
+});
+
+function showMessage(msg){
+ const box=document.getElementById("dialogue");
+ box.innerText=msg;
+ box.style.display="block";
 }
+
+document.getElementById("action").addEventListener("click",()=>{
+ let d=Math.hypot(player.x-npc.x,player.y-npc.y);
+
+ if(d<2.5){
+  showMessage("Stranger: 'You look confused, young man. Welcome to our town. Are you looking for someone?'");
+ }else{
+  showMessage("There is nobody nearby. Explore the village and find someone to talk to.");
+ }
+});
+
 render();
+requestAnimationFrame(gameLoop);
 </script>
+
 </body>
 </html>
