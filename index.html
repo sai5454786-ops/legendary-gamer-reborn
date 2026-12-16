@@ -1,477 +1,540 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>THE LEGENDARY GAMER REBORN</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hand Cricket</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101827;color:white;
- font-family:Arial,sans-serif;overflow:hidden;
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#10152d,#202b50);
+ color:white;min-height:100vh;
 }
-header{
- height:48px;background:#101b2d;
- display:flex;align-items:center;justify-content:center;
- color:#72dcff;font-size:14px;font-weight:bold;
- border-bottom:1px solid #31516d;
+button{cursor:pointer;font-weight:bold;border:0}
+header{text-align:center;padding:22px 10px}
+header h1{margin:0;color:#65e8ff;font-size:30px}
+header p{color:#b8c5df;margin:7px}
+.container{max-width:850px;margin:auto;padding:12px}
+.card{
+ background:#ffffff12;border:1px solid #ffffff20;
+ border-radius:18px;padding:18px;margin-bottom:15px;
+ box-shadow:0 8px 25px #0003;
 }
-#game{position:relative;width:100%;height:calc(100dvh - 48px);overflow:hidden;background:#243d38}
-canvas{width:100%;height:100%;display:block}
-.panel{
- position:absolute;top:10px;left:10px;
- background:#101827eF;border:1px solid #52718d;
- border-radius:10px;padding:10px;font-size:12px;
- line-height:1.8;min-width:135px;
+h2{text-align:center;margin-top:0}
+.hidden{display:none!important}
+.primary{
+ background:linear-gradient(100deg,#00c6ff,#5477ff);
+ color:white;padding:14px 22px;border-radius:12px;
+ font-size:16px;width:100%;margin-top:10px;
 }
-#system{
- position:absolute;top:10px;right:10px;
- background:#08223ceF;border:1px solid #36caff;
- border-radius:10px;padding:10px;
- font-size:11px;color:#a2eaff;
+.secondary{
+ background:#ffffff18;color:white;padding:12px;
+ border-radius:10px;
 }
-#dialogue{
- position:absolute;bottom:145px;left:50%;
- transform:translateX(-50%);
- width:90%;max-width:380px;
- background:#101827ed;border:1px solid #43caff;
- padding:12px;border-radius:12px;
- font-size:13px;text-align:center;
- display:none;line-height:1.5;
+button:disabled{opacity:.35;cursor:not-allowed}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{
+ background:#ffffff12;border:1px solid #ffffff30;
+ color:white;padding:20px 8px;border-radius:14px;
+ font-size:17px;
 }
-.controls{
- position:absolute;bottom:18px;right:15px;
- display:grid;grid-template-columns:48px 48px 48px;
- grid-template-rows:48px 48px 48px;gap:4px;
+.mode small{display:block;color:#b8c5df;margin-top:8px}
+.scoreboard{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+ text-align:center;
 }
-.controls button{
- background:#172d46eF;color:white;
- border:1px solid #69c9ee;
- border-radius:12px;font-size:21px;
- touch-action:none;
+.score{
+ background:#101a36;border-radius:14px;padding:15px;
 }
-.controls button:active{background:#087fae}
-#action{
- position:absolute;bottom:28px;left:15px;
- padding:14px 18px;background:#087eac;
- color:white;border:1px solid #72dfff;
- border-radius:12px;font-weight:bold;
+.score strong{font-size:30px;color:#65e8ff;display:block}
+.score small{color:#b8c5df}
+.status{text-align:center;color:#65e8ff;font-weight:bold;margin:15px 0}
+.toss-grid,.number-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
 }
-#location{
- position:absolute;bottom:8px;left:50%;
- transform:translateX(-50%);
- font-size:10px;color:#d8f4e2;
- text-shadow:1px 1px 3px black;
- pointer-events:none;
+.choice{
+ padding:15px 4px;background:#29385e;
+ color:white;border-radius:12px;font-size:17px;
+ border:2px solid transparent;
+}
+.choice.selected{border-color:#65e8ff;background:#126b86}
+.player-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player{
+ background:#14203e;border-radius:14px;padding:12px;
+ text-align:center;
+}
+.player h3{font-size:16px;margin:5px}
+.player .role{color:#65e8ff;font-size:13px}
+.number-grid{grid-template-columns:repeat(3,1fr);margin-top:12px}
+.number-grid button{padding:12px 3px;font-size:19px}
+.number-grid button span{display:block;font-size:10px;color:#c5d4e9;margin-top:4px}
+.number-grid button.selected{background:#008da9;border-color:#65e8ff}
+.number-grid button:disabled{opacity:.3}
+.finger{font-size:38px;margin:8px}
+.big-count{text-align:center;font-size:55px;color:#65e8ff;font-weight:bold}
+.result{text-align:center;font-size:19px;font-weight:bold;min-height:30px}
+.log{max-height:190px;overflow:auto;font-size:13px;color:#d3dced}
+.log p{border-bottom:1px solid #ffffff18;padding:7px}
+footer{text-align:center;color:#8494b6;font-size:12px;padding:20px}
+@media(max-width:480px){
+ .container{padding:8px}
+ .card{padding:13px}
+ .player-grid{gap:6px}
+ .player{padding:8px 5px}
+ .choice{font-size:14px}
 }
 </style>
 </head>
-
 <body>
 
-<header>⚔ THE LEGENDARY GAMER REBORN</header>
+<header>
+ <h1>🏏 HAND CRICKET</h1>
+ <p>Two Players • One Phone</p>
+</header>
 
-<div id="game">
+<div class="container">
 
-<canvas id="world"></canvas>
-
-<div class="panel">
- <b style="color:#77dcff">LEON ZOKER</b><br>
- LEVEL: <span id="level">1</span><br>
- HP: <span id="hp">100</span>/100
- <div style="background:#444;height:5px;border-radius:5px">
-  <div id="hpbar" style="background:#37d879;width:100%;height:5px;border-radius:5px"></div>
+<!-- HOME -->
+<section id="home" class="card">
+ <h2>Welcome to Hand Cricket!</h2>
+ <p style="text-align:center;color:#c5d4e9">
+ Challenge your friend in a hand cricket match.
+ </p>
+ <div class="home-grid">
+  <button class="mode" onclick="startGame()">
+   👥 Two Players
+   <small>Play on the same phone</small>
+  </button>
+  <button class="mode" disabled>
+   🤖 Single Player
+   <small>Coming Soon</small>
+  </button>
+  <button class="mode" disabled>
+   🌐 Online Multiplayer
+   <small>Coming Soon</small>
+  </button>
+  <button class="mode" disabled>
+   🏆 Tournament
+   <small>Coming Soon</small>
+  </button>
  </div>
- EXP: <span id="exp">0</span>/100
- GOLD: <span id="gold">0</span>
+ <p style="text-align:center;color:#8da3c9;font-size:12px">
+ Version 1.0 • Prototype
+ </p>
+</section>
+
+<!-- TOSS -->
+<section id="toss" class="card hidden">
+ <h2>🪨 Paper ✂️ Scissors</h2>
+ <div class="status" id="tossStatus">Both players get ready!</div>
+ <div class="player-grid">
+  <div class="player">
+   <h3>Player 1</h3>
+   <div id="tossP1">Waiting</div>
+   <div class="toss-grid">
+    <button class="choice" onclick="tossReady(1)">READY</button>
+   </div>
+   <div class="toss-grid" id="tossChoices1">
+    <button class="choice" onclick="pickToss(1,'stone')">✊<br>Stone</button>
+    <button class="choice" onclick="pickToss(1,'paper')">✋<br>Paper</button>
+    <button class="choice" onclick="pickToss(1,'scissors')">✌️<br>Scissors</button>
+   </div>
+  </div>
+  <div class="player">
+   <h3>Player 2</h3>
+   <div id="tossP2">Waiting</div>
+   <div class="toss-grid">
+    <button class="choice" onclick="tossReady(2)">READY</button>
+   </div>
+   <div class="toss-grid" id="tossChoices2">
+    <button class="choice" onclick="pickToss(2,'stone')">✊<br>Stone</button>
+    <button class="choice" onclick="pickToss(2,'paper')">✋<br>Paper</button>
+    <button class="choice" onclick="pickToss(2,'scissors')">✌️<br>Scissors</button>
+   </div>
+  </div>
+ </div>
+ <div class="big-count" id="tossCount"></div>
+ <div class="result" id="tossResult"></div>
+ <button class="primary hidden" id="tossContinue" onclick="showBatChoice()">Continue</button>
+</section>
+
+<!-- BAT OR BALL -->
+<section id="batChoice" class="card hidden">
+ <h2>Choose Your Role</h2>
+ <div class="status" id="winnerText"></div>
+ <p style="text-align:center">The toss winner chooses:</p>
+ <div class="home-grid">
+  <button class="primary" onclick="chooseRole('bat')">🏏 BAT</button>
+  <button class="primary" onclick="chooseRole('ball')">🎯 BALL</button>
+ </div>
+</section>
+
+<!-- MATCH -->
+<section id="match" class="hidden">
+ <div class="card">
+  <h2>🏆 Match Scoreboard</h2>
+  <div class="scoreboard">
+   <div class="score">
+    <small>PLAYER 1</small>
+    <strong id="score1">0</strong>
+    <small id="role1">Waiting</small>
+   </div>
+   <div class="score">
+    <small>PLAYER 2</small>
+    <strong id="score2">0</strong>
+    <small id="role2">Waiting</small>
+   </div>
+  </div>
+  <div class="status" id="inningsText">First Innings</div>
+  <div style="text-align:center">
+   Target: <strong id="target">11</strong> runs
+  </div>
+ </div>
+
+ <div class="card">
+  <h2 id="roundTitle">Choose Your Fingers</h2>
+  <div class="status" id="roundStatus">Both players press READY</div>
+  <div class="player-grid">
+
+   <div class="player">
+    <h3>PLAYER 1</h3>
+    <div class="role" id="matchRole1"></div>
+    <div class="finger" id="finger1">❔</div>
+    <div id="readyText1">Not Ready</div>
+    <button class="primary" id="ready1" onclick="ready(1)">READY</button>
+    <div class="number-grid" id="numbers1">
+     <button class="choice" onclick="pickNumber(1,0)">0<span>No fingers</span></button>
+     <button class="choice" onclick="pickNumber(1,1)">1<span>1 run</span></button>
+     <button class="choice" onclick="pickNumber(1,2)">2<span>2 runs</span></button>
+     <button class="choice" onclick="pickNumber(1,3)">3<span>3 runs</span></button>
+     <button class="choice" onclick="pickNumber(1,4)">4<span>4 runs</span></button>
+     <button class="choice" onclick="pickNumber(1,5)">5<span>6 runs</span></button>
+    </div>
+   </div>
+
+   <div class="player">
+    <h3>PLAYER 2</h3>
+    <div class="role" id="matchRole2"></div>
+    <div class="finger" id="finger2">❔</div>
+    <div id="readyText2">Not Ready</div>
+    <button class="primary" id="ready2" onclick="ready(2)">READY</button>
+    <div class="number-grid" id="numbers2">
+     <button class="choice" onclick="pickNumber(2,0)">0<span>No fingers</span></button>
+     <button class="choice" onclick="pickNumber(2,1)">1<span>1 run</span></button>
+     <button class="choice" onclick="pickNumber(2,2)">2<span>2 runs</span></button>
+     <button class="choice" onclick="pickNumber(2,3)">3<span>3 runs</span></button>
+     <button class="choice" onclick="pickNumber(2,4)">4<span>4 runs</span></button>
+     <button class="choice" onclick="pickNumber(2,5)">5<span>6 runs</span></button>
+    </div>
+   </div>
+  </div>
+
+  <div class="big-count" id="countdown"></div>
+  <div class="result" id="roundResult">Waiting for players...</div>
+ </div>
+
+ <div class="card">
+  <h2>📋 Match History</h2>
+  <div class="log" id="history">No balls played yet.</div>
+ </div>
+</section>
+
+<!-- RESULT -->
+<section id="end" class="card hidden">
+ <h2>🏆 MATCH OVER</h2>
+ <div style="text-align:center;font-size:60px">🏆</div>
+ <div class="result" id="winnerResult"></div>
+ <div class="scoreboard">
+  <div class="score">Player 1<strong id="final1">0</strong></div>
+  <div class="score">Player 2<strong id="final2">0</strong></div>
+ </div>
+ <button class="primary" onclick="location.reload()">🔄 Play Again</button>
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="goHome()">Home</button>
+</section>
+
 </div>
-
-<div id="system">
- <b>✧ LEGENDARY SYSTEM</b><br>
- Status: Dormant<br>
- System Points: 0<br>
- <span style="color:#6edfff">Awaiting awakening...</span>
-</div>
-
-<div id="dialogue"></div>
-
-<button id="action">INTERACT</button>
-
-<div class="controls">
- <div></div><button data-dir="up">▲</button><div></div>
- <button data-dir="left">◀</button>
- <button data-dir="down">▼</button>
- <button data-dir="right">▶</button>
- <div></div><div></div><div></div>
-</div>
-
-<div id="location">THE OUTSKIRTS — UNKNOWN WORLD</div>
-
-</div>
+<footer>HAND CRICKET • Made for two friends</footer>
 
 <script>
-const canvas=document.getElementById("world");
-const ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
+const sections=['home','toss','batChoice','match','end'];
 
-let W=0,H=0,DPR=1;
-
-function resize(){
- DPR=Math.min(devicePixelRatio||1,2);
- W=canvas.clientWidth;
- H=canvas.clientHeight;
- canvas.width=W*DPR;
- canvas.height=H*DPR;
- ctx.setTransform(DPR,0,0,DPR,0,0);
-}
-window.addEventListener("resize",resize);
-resize();
-
-// WORLD SETTINGS
-const TW=72,TH=36;
-const MAP=30;
-
-let player={x:14,y:14};
-let npc={x:18,y:16};
-let level=1,exp=0,gold=0;
-let hp=100;
-
-const held={};
-const blocked=new Set();
-
-// Obstacles
-function addObstacle(x,y){
- blocked.add(x+","+y);
+function show(id){
+ sections.forEach(s=>$(s).classList.add('hidden'));
+ $(id).classList.remove('hidden');
 }
 
-[
- [12,12],[13,12],[14,12],
- [12,13],[14,13],
- [12,14],[13,14],[14,14],
- [20,18],[21,18],[22,18],
- [20,19],[22,19],
- [5,7],[6,7],[7,7],
- [5,8],[7,8],
- [24,6],[25,6],[26,6]
-].forEach(p=>addObstacle(...p));
+let tossReadyPlayers={}, tossChoices={};
+let tossWinner=0, tossRoundTimer=null;
+let batting=1, bowling=2;
+let scores=[0,0], innings=1, target=11;
+let readyPlayers={}, selections={};
+let roundOpen=false, gameActive=false;
+let roundTimer=null, countdownTimer=null;
+let ball=0;
 
-function iso(x,y){
- return {
-  x:(x-y)*TW/2,
-  y:(x+y)*TH/2
- };
+function startGame(){
+ tossReadyPlayers={};tossChoices={};tossWinner=0;
+ $('tossP1').textContent='Waiting';
+ $('tossP2').textContent='Waiting';
+ $('tossCount').textContent='';
+ $('tossResult').textContent='';
+ $('tossContinue').classList.add('hidden');
+ $('tossChoices1').style.pointerEvents='none';
+ $('tossChoices2').style.pointerEvents='none';
+ show('toss');
 }
 
-// Draw helpers
-function polygon(points,color,stroke){
- ctx.beginPath();
- points.forEach((p,i)=>{
-  if(i===0)ctx.moveTo(p[0],p[1]);
-  else ctx.lineTo(p[0],p[1]);
+function tossReady(p){
+ if(tossReadyPlayers[p])return;
+ tossReadyPlayers[p]=true;
+ $('tossP'+p).textContent='Ready!';
+ if(tossReadyPlayers[1]&&tossReadyPlayers[2]){
+  $('tossStatus').textContent='Both ready! Choose together!';
+  $('tossChoices1').style.pointerEvents='auto';
+  $('tossChoices2').style.pointerEvents='auto';
+  startTossCountdown();
+ }
+}
+
+function startTossCountdown(){
+ let n=3;
+ $('tossCount').textContent=n;
+ tossRoundTimer=setInterval(()=>{
+  n--;
+  if(n>0)$('tossCount').textContent=n;
+  else{
+   clearInterval(tossRoundTimer);
+   $('tossCount').textContent='GO!';
+   setTimeout(()=>{
+    if(!tossChoices[1])tossChoices[1]='stone';
+    if(!tossChoices[2])tossChoices[2]='stone';
+    revealToss();
+   },500);
+  }
+ },700);
+}
+
+function pickToss(p,v){
+ if(!tossReadyPlayers[1]||!tossReadyPlayers[2]||tossChoices[p])return;
+ tossChoices[p]=v;
+ $('tossP'+p).textContent='Locked 🔒';
+ if(tossChoices[1]&&tossChoices[2]){
+  clearInterval(tossRoundTimer);
+  revealToss();
+ }
+}
+
+function revealToss(){
+ $('tossChoices1').style.pointerEvents='none';
+ $('tossChoices2').style.pointerEvents='none';
+ const a=tossChoices[1],b=tossChoices[2];
+ const beats={stone:'scissors',scissors:'paper',paper:'stone'};
+ $('tossResult').textContent=
+ 'P1: '+a.toUpperCase()+' | P2: '+b.toUpperCase();
+ if(a===b){
+  $('tossResult').textContent+=' — TIE! Try again.';
+  $('tossContinue').classList.remove('hidden');
+  $('tossContinue').textContent='Retry Toss';
+  $('tossContinue').onclick=()=>{
+   tossReadyPlayers={};tossChoices={};
+   $('tossP1').textContent='Waiting';
+   $('tossP2').textContent='Waiting';
+   $('tossCount').textContent='';
+   $('tossResult').textContent='';
+   $('tossChoices1').style.pointerEvents='none';
+   $('tossChoices2').style.pointerEvents='none';
+   $('tossContinue').classList.add('hidden');
+  };
+ }else{
+  tossWinner=beats[a]===b?1:2;
+  $('tossResult').textContent+=' — Player '+tossWinner+' wins!';
+  $('tossContinue').textContent='Continue';
+  $('tossContinue').onclick=showBatChoice;
+  $('tossContinue').classList.remove('hidden');
+ }
+}
+
+function showBatChoice(){
+ show('batChoice');
+ $('winnerText').textContent='Player '+tossWinner+' won the toss!';
+}
+
+function chooseRole(role){
+ batting=role==='bat'?tossWinner:(tossWinner===1?2:1);
+ bowling=batting===1?2:1;
+ scores=[0,0];innings=1;ball=0;target=11;
+ gameActive=true;
+ $('history').innerHTML='';
+ updateScore();
+ show('match');
+ prepareRound();
+}
+
+function updateScore(){
+ $('score1').textContent=scores[0];
+ $('score2').textContent=scores[1];
+ $('target').textContent=target;
+ $('role1').textContent=batting===1?'🏏 Batting':'🎯 Bowling';
+ $('role2').textContent=batting===2?'🏏 Batting':'🎯 Bowling';
+ $('matchRole1').textContent=batting===1?'🏏 BATSMAN':'🎯 BOWLER';
+ $('matchRole2').textContent=batting===2?'🏏 BATSMAN':'🎯 BOWLER';
+ $('inningsText').textContent=innings===1?'FIRST INNINGS':'SECOND INNINGS';
+}
+
+function prepareRound(){
+ if(!gameActive)return;
+ roundOpen=false;
+ readyPlayers={};selections={};
+ $('finger1').textContent='❔';
+ $('finger2').textContent='❔';
+ $('readyText1').textContent='Not Ready';
+ $('readyText2').textContent='Not Ready';
+ $('ready1').disabled=false;
+ $('ready2').disabled=false;
+ $('numbers1').style.pointerEvents='none';
+ $('numbers2').style.pointerEvents='none';
+ [...$('numbers1').children,...$('numbers2').children]
+ .forEach(b=>b.classList.remove('selected'));
+ $('countdown').textContent='';
+ $('roundResult').textContent='Both players press READY';
+ $('roundStatus').textContent='Waiting for both players';
+}
+
+function ready(p){
+ if(!gameActive||readyPlayers[p]||roundOpen)return;
+ readyPlayers[p]=true;
+ $('readyText'+p).textContent='READY ✓';
+ $('ready'+p).disabled=true;
+ if(readyPlayers[1]&&readyPlayers[2])startRound();
+}
+
+function startRound(){
+ let n=3;
+ $('roundStatus').textContent='Get ready!';
+ $('countdown').textContent=n;
+ countdownTimer=setInterval(()=>{
+  n--;
+  if(n>0)$('countdown').textContent=n;
+  else{
+   clearInterval(countdownTimer);
+   $('countdown').textContent='GO!';
+   openSelection();
+  }
+ },650);
+}
+
+function openSelection(){
+ if(!gameActive)return;
+ roundOpen=true;
+ $('roundStatus').textContent='SELECT NOW!';
+ $('numbers1').style.pointerEvents='auto';
+ $('numbers2').style.pointerEvents='auto';
+ // Selection window: 2 seconds
+ roundTimer=setTimeout(()=>{
+  if(!roundOpen)return;
+  if(selections[1]===undefined)selections[1]=0;
+  if(selections[2]===undefined)selections[2]=0;
+  revealRound();
+ },2000);
+}
+
+function pickNumber(p,n){
+ if(!roundOpen||selections[p]!==undefined)return;
+ selections[p]=n;
+ $('readyText'+p).textContent='LOCKED 🔒';
+ $('numbers'+p).style.pointerEvents='none';
+ [...$('numbers'+p).children].forEach((b,i)=>{
+  if(i===n)b.classList.add('selected');
  });
- ctx.closePath();
- ctx.fillStyle=color;
- ctx.fill();
- if(stroke){
-  ctx.strokeStyle=stroke;
-  ctx.stroke();
+ if(selections[1]!==undefined&&selections[2]!==undefined){
+  clearTimeout(roundTimer);
+  revealRound();
  }
 }
 
-function tile(x,y,color){
- let p=iso(x,y);
- let sx=p.x+camera.x;
- let sy=p.y+camera.y;
-
- polygon([
-  [sx,sy],
-  [sx+TW/2,sy+TH/2],
-  [sx,sy+TH],
-  [sx-TW/2,sy+TH/2]
- ],color,"#ffffff12");
+function runs(n){
+ return n===5?6:n;
 }
 
-function drawTree(x,y){
- let p=iso(x,y);
- let sx=p.x+camera.x;
- let sy=p.y+camera.y;
+function revealRound(){
+ if(!roundOpen||!gameActive)return;
+ roundOpen=false;
+ clearTimeout(roundTimer);
+ $('numbers1').style.pointerEvents='none';
+ $('numbers2').style.pointerEvents='none';
 
- // Shadow
- ctx.fillStyle="#14251d77";
- ctx.beginPath();
- ctx.ellipse(sx,sy+12,24,10,0,0,Math.PI*2);
- ctx.fill();
+ const a=selections[1],b=selections[2];
+ $('finger1').textContent=hand(a);
+ $('finger2').textContent=hand(b);
+ ball++;
 
- // Trunk
- polygon([
-  [sx-6,sy-25],[sx+5,sy-25],
-  [sx+5,sy+4],[sx-6,sy+4]
- ],"#765037");
+ let message='';
+ let out=(a===b&&a!==0);
 
- // Leaves
- ctx.fillStyle="#205c38";
- ctx.beginPath();
- ctx.arc(sx,sy-42,20,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#34864d";
- ctx.beginPath();
- ctx.arc(sx-10,sy-48,13,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#56a75d";
- ctx.beginPath();
- ctx.arc(sx+7,sy-55,10,0,Math.PI*2);
- ctx.fill();
-}
-
-function drawHouse(x,y){
- let p=iso(x,y);
- let sx=p.x+camera.x;
- let sy=p.y+camera.y;
-
- // House walls
- polygon([
-  [sx-32,sy-48],[sx,sy-65],
-  [sx+32,sy-48],[sx+32,sy-5],
-  [sx,sy+12],[sx-32,sy-5]
- ],"#b68c68","#614c3b");
-
- // Roof
- polygon([
-  [sx-40,sy-49],[sx,sy-78],
-  [sx+40,sy-49],[sx,sy-30]
- ],"#8d4240","#572b2b");
-
- // Door
- polygon([
-  [sx-7,sy-14],[sx+8,sy-22],
-  [sx+8,sy+2],[sx-7,sy+10]
- ],"#573c2e");
-
- // Window
- polygon([
-  [sx+15,sy-37],[sx+25,sy-42],
-  [sx+25,sy-28],[sx+15,sy-23]
- ],"#9de4ed");
-}
-
-function drawCharacter(x,y,isPlayer){
- let p=iso(x,y);
- let sx=p.x+camera.x;
- let sy=p.y+camera.y;
-
- // Shadow
- ctx.fillStyle="#00000055";
- ctx.beginPath();
- ctx.ellipse(sx,sy+7,14,6,0,0,Math.PI*2);
- ctx.fill();
-
- // Legs
- polygon([
-  [sx-9,sy-17],[sx-1,sy-17],
-  [sx-3,sy+2],[sx-10,sy+2]
- ],"#252b38");
-
- polygon([
-  [sx+1,sy-17],[sx+9,sy-17],
-  [sx+10,sy+2],[sx+3,sy+2]
- ],"#252b38");
-
- // Body
- polygon([
-  [sx-11,sy-40],[sx+11,sy-40],
-  [sx+13,sy-17],[sx-13,sy-17]
- ],isPlayer?"#172c42":"#8d4d32");
-
- // Neck
- ctx.fillStyle="#f0bd9d";
- ctx.fillRect(sx-4,sy-46,8,9);
-
- // Face
- ctx.fillStyle="#f0bd9d";
- ctx.beginPath();
- ctx.ellipse(sx,sy-51,10,12,0,0,Math.PI*2);
- ctx.fill();
-
- // Hair
- ctx.fillStyle=isPlayer?"#151722":"#493126";
- ctx.beginPath();
- ctx.moveTo(sx-11,sy-51);
- ctx.lineTo(sx-10,sy-64);
- ctx.lineTo(sx-2,sy-68);
- ctx.lineTo(sx+9,sy-63);
- ctx.lineTo(sx+12,sy-51);
- ctx.lineTo(sx+4,sy-56);
- ctx.lineTo(sx-2,sy-53);
- ctx.closePath();
- ctx.fill();
-
- // Eyes
- ctx.fillStyle="#24232b";
- ctx.fillRect(sx-5,sy-51,2,2);
- ctx.fillRect(sx+4,sy-51,2,2);
-
- // Name
- ctx.font="bold 10px Arial";
- ctx.textAlign="center";
- ctx.fillStyle="white";
- ctx.fillText(isPlayer?"LEON":"STRANGER",sx,sy-77);
-
- if(isPlayer){
-  ctx.fillStyle="#58dfff";
-  ctx.beginPath();
-  ctx.arc(sx,sy-82,3,0,Math.PI*2);
-  ctx.fill();
+ if(out){
+  message='OUT! Both played '+a+'.';
+ }else{
+  let battingNumber=batting===1?a:b;
+  let gained=runs(battingNumber);
+  scores[batting-1]+=gained;
+  message='Player '+batting+' scored '+gained+' runs!';
  }
-}
 
-// Camera
-let camera={x:0,y:0};
+ $('roundResult').textContent=message;
+ $('roundStatus').textContent='Ball '+ball;
+ updateScore();
 
-function render(){
- ctx.clearRect(0,0,W,H);
+ let line='<p>Ball '+ball+': P1 '+a+' | P2 '+b+' — '+message+'</p>';
+ $('history').innerHTML=line+$('history').innerHTML;
 
- let pp=iso(player.x,player.y);
+ if(innings===2&&scores[batting-1]>=target){
+  setTimeout(()=>finishGame(batting),1200);
+  return;
+ }
 
- camera.x=W/2-pp.x;
- camera.y=H/2-pp.y+20;
-
- // Background
- ctx.fillStyle="#284b36";
- ctx.fillRect(0,0,W,H);
-
- // World tiles
- for(let sum=0;sum<MAP*2;sum++){
-  for(let x=0;x<MAP;x++){
-   let y=sum-x;
-   if(y<0||y>=MAP)continue;
-
-   let color="#527d4c";
-   if((x+y)%5===0)color="#497546";
-   if((x+y)%9===0)color="#5c8550";
-
-   tile(x,y,color);
+ if(out){
+  if(innings===1){
+   innings=2;
+   target=11;
+   let oldBat=batting;
+   batting=bowling;
+   bowling=oldBat;
+   updateScore();
+   setTimeout(()=>{
+    $('roundResult').textContent='Innings over! Player '+batting+' must reach '+target+' runs.';
+    prepareRound();
+   },1500);
+  }else{
+   setTimeout(()=>finishGame(
+    scores[0]>=target?1:
+    scores[1]>=target?2:
+    (scores[0]===scores[1]?0:(scores[0]>scores[1]?1:2))
+   ),1200);
   }
  }
-
- // Objects sorted by depth
- const objects=[
-  {x:4,y:5,type:"tree"},
-  {x:7,y:10,type:"tree"},
-  {x:23,y:5,type:"tree"},
-  {x:25,y:10,type:"tree"},
-  {x:8,y:23,type:"tree"},
-  {x:23,y:23,type:"tree"},
-  {x:14,y:9,type:"house"},
-  {x:19,y:20,type:"house"},
-  {x:22,y:12,type:"tree"}
- ];
-
- objects.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
-
- for(let o of objects){
-  if(o.type==="tree")drawTree(o.x,o.y);
-  else drawHouse(o.x,o.y);
- }
-
- // NPC and player
- if(npc.x+npc.y<player.x+player.y)
-  drawCharacter(npc.x,npc.y,false);
-
- drawCharacter(player.x,player.y,true);
-
- if(npc.x+npc.y>=player.x+player.y)
-  drawCharacter(npc.x,npc.y,false);
-
- requestAnimationFrame(render);
 }
 
-// Movement
-function move(dx,dy){
- let nx=player.x+dx;
- let ny=player.y+dy;
-
- if(nx<0||ny<0||nx>=MAP||ny>=MAP)return;
-
- if(blocked.has(nx+","+ny))return;
-
- player.x=nx;
- player.y=ny;
+function hand(n){
+ const hands=['✊','☝️','✌️','🤟','🖖','🖐️'];
+ return hands[n];
 }
 
-let lastMove=0;
-
-function gameLoop(time){
- if(time-lastMove>145){
-  if(held.up)move(0,-1);
-  else if(held.down)move(0,1);
-  else if(held.left)move(-1,0);
-  else if(held.right)move(1,0);
-  lastMove=time;
- }
- requestAnimationFrame(gameLoop);
+function finishGame(winner){
+ gameActive=false;
+ show('end');
+ $('final1').textContent=scores[0];
+ $('final2').textContent=scores[1];
+ $('winnerResult').textContent=winner===0?'MATCH TIED!':
+ '🎉 PLAYER '+winner+' WINS THE MATCH!';
 }
 
-document.querySelectorAll("[data-dir]").forEach(btn=>{
- const dir=btn.dataset.dir;
-
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  held[dir]=true;
-  btn.setPointerCapture(e.pointerId);
- });
-
- function stop(e){
-  held[dir]=false;
- }
- btn.addEventListener("pointerup",stop);
- btn.addEventListener("pointercancel",stop);
- btn.addEventListener("lostpointercapture",stop);
-});
-
-document.addEventListener("keydown",e=>{
- const keys={
-  ArrowUp:"up",w:"up",
-  ArrowDown:"down",s:"down",
-  ArrowLeft:"left",a:"left",
-  ArrowRight:"right",d:"right"
- };
- if(keys[e.key]){
-  e.preventDefault();
-  held[keys[e.key]]=true;
- }
-});
-
-document.addEventListener("keyup",e=>{
- const keys={
-  ArrowUp:"up",w:"up",
-  ArrowDown:"down",s:"down",
-  ArrowLeft:"left",a:"left",
-  ArrowRight:"right",d:"right"
- };
- if(keys[e.key])held[keys[e.key]]=false;
-});
-
-function showMessage(msg){
- const box=document.getElementById("dialogue");
- box.innerText=msg;
- box.style.display="block";
+function goHome(){
+ gameActive=false;
+ location.reload();
 }
-
-document.getElementById("action").addEventListener("click",()=>{
- let d=Math.hypot(player.x-npc.x,player.y-npc.y);
-
- if(d<2.5){
-  showMessage("Stranger: 'You look confused, young man. Welcome to our town. Are you looking for someone?'");
- }else{
-  showMessage("There is nobody nearby. Explore the village and find someone to talk to.");
- }
-});
-
-render();
-requestAnimationFrame(gameLoop);
 </script>
-
 </body>
 </html>
