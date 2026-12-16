@@ -85,6 +85,23 @@ footer{text-align:center;color:#8494b6;font-size:12px;padding:20px}
  .player{padding:8px 5px}
  .choice{font-size:14px}
 }
+ /* Vertical face-to-face player layout */
+#match .player-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+#match .player {
+    width: 100%;
+    padding: 18px;
+}
+
+/* Turn the bottom player's interface around */
+#match .player:nth-child(2) {
+    transform: rotate(180deg);
+}
 </style>
 </head>
 <body>
